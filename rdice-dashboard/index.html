@@ -1,0 +1,1057 @@
+<title>Papan Pemuka UPIK</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    color-scheme: light;
+    --surface:        #fcfcfb;
+    --surface-raised: #ffffff;
+    --plane:          #f9f9f7;
+    --ink:            #0b0b0b;
+    --ink-secondary:  #52514e;
+    --ink-muted:      #898781;
+    --grid:           #e1e0d9;
+    --baseline:       #c3c2b7;
+    --border:         rgba(11,11,11,0.10);
+
+    --brand:          #2a78d6;
+
+    --cat-1: #2a78d6; /* Penyelidikan / Research - blue */
+    --cat-2: #eb6834; /* Inovasi / Innovation - orange */
+    --cat-3: #1baf7a; /* Harta Intelek / IP - aqua */
+    --cat-4: #eda100; /* KIK - yellow */
+
+    --good:     #0ca30c;
+    --warning:  #fab219;
+    --serious:  #ec835a;
+    --critical: #d03b3b;
+
+    --medal-platinum: #8b96a5;
+    --medal-emas:     #d4a017;
+    --medal-perak:    #9aa1ab;
+    --medal-gangsa:   #b5651d;
+
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --surface:        #1a1a19;
+      --surface-raised: #222220;
+      --plane:          #0d0d0d;
+      --ink:            #ffffff;
+      --ink-secondary:  #c3c2b7;
+      --ink-muted:      #898781;
+      --grid:           #2c2c2a;
+      --baseline:       #383835;
+      --border:         rgba(255,255,255,0.10);
+
+      --brand:  #3987e5;
+      --cat-1:  #3987e5;
+      --cat-2:  #d95926;
+      --cat-3:  #199e70;
+      --cat-4:  #c98500;
+
+      --medal-platinum: #a7b2c0;
+      --medal-emas:     #e0b52f;
+      --medal-perak:    #b9c0c8;
+      --medal-gangsa:   #cf7d34;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --surface:        #1a1a19;
+    --surface-raised: #222220;
+    --plane:          #0d0d0d;
+    --ink:            #ffffff;
+    --ink-secondary:  #c3c2b7;
+    --ink-muted:      #898781;
+    --grid:           #2c2c2a;
+    --baseline:       #383835;
+    --border:         rgba(255,255,255,0.10);
+
+    --brand:  #3987e5;
+    --cat-1:  #3987e5;
+    --cat-2:  #d95926;
+    --cat-3:  #199e70;
+    --cat-4:  #c98500;
+
+    --medal-platinum: #a7b2c0;
+    --medal-emas:     #e0b52f;
+    --medal-perak:    #b9c0c8;
+    --medal-gangsa:   #cf7d34;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--plane);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, .num {
+    font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+
+  .wrap {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 28px 24px 64px;
+  }
+
+  header.top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .eyebrow {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--brand);
+    margin: 0 0 6px;
+  }
+  h1 {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    margin: 0 0 6px;
+    text-wrap: balance;
+  }
+  .sub {
+    color: var(--ink-secondary);
+    font-size: 14px;
+    margin: 0;
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  select {
+    font: inherit;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--ink);
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 14px;
+    cursor: pointer;
+  }
+  .badge {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+    margin-bottom: 22px;
+  }
+  .badge .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--good);
+    flex: none;
+  }
+
+  /* KPI cards */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+  @media (max-width: 980px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 560px) {
+    .kpi-grid { grid-template-columns: 1fr; }
+  }
+  .kpi {
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 16px 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--tile-color, var(--brand));
+  }
+  .kpi .tile-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--tile-color, var(--ink-muted));
+    margin: 4px 0 8px;
+  }
+  .kpi .value {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    margin: 0 0 2px;
+  }
+  .kpi .value.flag { color: var(--critical); }
+  .kpi .metric-name {
+    font-size: 12.5px;
+    color: var(--ink-secondary);
+    margin: 0 0 4px;
+  }
+  .kpi svg.spark {
+    display: block;
+    margin-top: 8px;
+    width: 100%;
+    height: 30px;
+  }
+  .flag-note {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--critical);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 2px;
+  }
+
+  /* Panels */
+  .panel {
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 20px 8px;
+    margin-bottom: 22px;
+  }
+  .panel h2 {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0 0 2px;
+  }
+  .panel .panel-sub {
+    font-size: 12.5px;
+    color: var(--ink-secondary);
+    margin: 0 0 14px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 860px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 10px;
+    font-size: 12.5px;
+    color: var(--ink-secondary);
+  }
+  .legend span.key {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .legend .swatch {
+    width: 10px; height: 10px; border-radius: 2px;
+    display: inline-block;
+  }
+
+  .chart-scroll { overflow-x: auto; }
+  .chart-scroll svg { display: block; min-width: 640px; }
+
+  .tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: var(--ink);
+    color: var(--surface);
+    font-size: 12px;
+    line-height: 1.4;
+    padding: 8px 10px;
+    border-radius: 8px;
+    opacity: 0;
+    transition: opacity 0.1s ease;
+    white-space: nowrap;
+    z-index: 5;
+    transform: translate(-50%, -100%);
+  }
+  .tooltip .t-title { font-weight: 700; margin-bottom: 3px; }
+  .tooltip .t-row { display: flex; align-items: center; gap: 6px; }
+  .tooltip .t-row .sw { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+
+  /* Bar rows (department, medals, leaderboard) */
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 0;
+  }
+  .bar-row .bar-label {
+    width: 128px;
+    flex: none;
+    font-size: 12.5px;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .bar-row .bar-rank {
+    width: 18px;
+    flex: none;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--ink-muted);
+  }
+  .bar-track {
+    flex: 1;
+    height: 10px;
+    background: var(--plane);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .bar-fill { height: 100%; border-radius: 6px; }
+  .bar-row .bar-value {
+    width: 40px;
+    flex: none;
+    text-align: right;
+    font-size: 12.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Funnel */
+  .funnel-stage { margin-bottom: 14px; }
+  .funnel-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 12.5px;
+    margin-bottom: 5px;
+  }
+  .funnel-label-row .n { font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .funnel-track {
+    height: 30px;
+    background: var(--plane);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .funnel-fill {
+    height: 100%;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    color: #fff;
+    font-weight: 700;
+    font-size: 12px;
+    white-space: nowrap;
+    transition: width 0.2s ease;
+  }
+  .funnel-note {
+    margin-top: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--critical);
+  }
+
+  /* Info lists (grants, KIK) */
+  .info-list { list-style: none; margin: 0; padding: 0; }
+  .info-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--grid);
+    font-size: 13.5px;
+  }
+  .info-list li:last-child { border-bottom: none; }
+  .info-list .amt { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  .kik-card { padding: 12px 0; border-bottom: 1px solid var(--grid); }
+  .kik-card:last-child { border-bottom: none; }
+  .kik-card .kik-title { font-weight: 700; font-size: 13.5px; margin-bottom: 3px; }
+  .kik-card .kik-meta { font-size: 12px; color: var(--ink-secondary); }
+  .kik-year {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--plane);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 2px 8px;
+    margin-right: 6px;
+  }
+
+  /* Table */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+  thead th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    padding: 10px 10px;
+    border-bottom: 1px solid var(--grid);
+    white-space: nowrap;
+  }
+  tbody td {
+    padding: 11px 10px;
+    border-bottom: 1px solid var(--grid);
+    vertical-align: top;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--plane); }
+  td.num-cell, th.num-cell { text-align: right; font-variant-numeric: tabular-nums; }
+  td .people { color: var(--ink-secondary); font-size: 12px; margin-top: 2px; }
+  td .note { color: var(--ink-secondary); font-size: 12px; margin-top: 2px; }
+
+  .cat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 9px 4px 7px;
+    border-radius: 999px;
+    background: var(--plane);
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .cat-chip .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+
+  footer.note {
+    font-size: 12px;
+    color: var(--ink-muted);
+    padding: 6px 2px 0;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  code {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    background: var(--plane);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 1px 5px;
+    font-size: 11.5px;
+  }
+</style>
+
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <p class="eyebrow">Politeknik Mukah, Sarawak</p>
+      <h1>Papan Pemuka UPIK</h1>
+      <p class="sub">Unit Penyelidikan, Inovasi &amp; Pengkomersialan &mdash; Penerbitan &middot; Inovasi &middot; Harta Intelek &middot; KIK &middot; Geran</p>
+    </div>
+    <div class="controls">
+      <select id="yearSelect" aria-label="Tapis mengikut tahun"></select>
+    </div>
+  </header>
+
+  <span class="badge"><span class="dot"></span>Sumber: Google Sheet &ldquo;DASHBOARD DATA (TERKINI)&rdquo; &middot; dikemas kini secara manual</span>
+
+  <section class="kpi-grid" id="kpiGrid" aria-label="KPI Utama"></section>
+
+  <section class="panel">
+    <h2>Trend Penerbitan, Inovasi &amp; Harta Intelek</h2>
+    <p class="panel-sub">Bilangan output berdaftar mengikut tahun.</p>
+    <div class="legend" id="trendLegend"></div>
+    <div class="chart-scroll">
+      <div style="position:relative;">
+        <svg id="trendChart" viewBox="0 0 640 260" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Carta garis trend penerbitan, inovasi dan harta intelek"></svg>
+        <div class="tooltip" id="trendTooltip"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid-2">
+    <section class="panel">
+      <h2>Rantaian Nilai: Inovasi &rarr; Pengkomersialan</h2>
+      <p class="panel-sub">Kadar tukar Projek Inovasi kepada Harta Intelek berdaftar, dan seterusnya kepada pengkomersialan.</p>
+      <div id="funnel"></div>
+    </section>
+    <section class="panel">
+      <h2>Pingat Inovasi Mengikut Peringkat</h2>
+      <p class="panel-sub">Jumlah pingat dimenangi merentasi semua pertandingan inovasi.</p>
+      <div id="medalBars"></div>
+    </section>
+  </div>
+
+  <div class="grid-2">
+    <section class="panel">
+      <h2>Penerbitan Mengikut Jabatan</h2>
+      <p class="panel-sub">Jumlah penerbitan kumulatif bagi setiap jabatan.</p>
+      <div id="deptBars"></div>
+    </section>
+    <section class="panel">
+      <h2>Penyelidik Teratas</h2>
+      <p class="panel-sub">Mengikut jumlah penerbitan/output.</p>
+      <div id="leaderboard"></div>
+    </section>
+  </div>
+
+  <div class="grid-2">
+    <section class="panel">
+      <h2>Geran Penyelidikan (RM)</h2>
+      <p class="panel-sub">Jumlah keseluruhan: <strong id="geranTotal"></strong></p>
+      <ul class="info-list" id="geranList"></ul>
+    </section>
+    <section class="panel">
+      <h2>KIK &mdash; Kumpulan Inovatif &amp; Kreatif</h2>
+      <p class="panel-sub">Wakil PMU peringkat jabatan/agensi persekutuan Sarawak.</p>
+      <div id="kikList"></div>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h2>Senarai Aktiviti &amp; Rekod</h2>
+    <p class="panel-sub">Tapis mengikut tahun menggunakan kawalan di atas.</p>
+    <div class="chart-scroll">
+      <table id="activityTable">
+        <thead>
+          <tr>
+            <th>Kategori</th>
+            <th>Tajuk</th>
+            <th>Jabatan</th>
+            <th class="num-cell">Tahun</th>
+            <th>Catatan</th>
+          </tr>
+        </thead>
+        <tbody id="activityBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="note">
+    <span>Data diambil daripada Google Sheet <code>DASHBOARD DATA (TERKINI)</code> dan rekod Penyelidikan / Inovasi / Harta Intelek / KIK. Papan pemuka ini statik &mdash; untuk kemas kini, minta Claude kemas kini data dalam fail ini.</span>
+    <span id="lastUpdated"></span>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  function resolveColor(varExpr) {
+    var m = /var\((--[a-z0-9-]+)\)/.exec(varExpr);
+    if (!m) return varExpr;
+    return getComputedStyle(document.documentElement).getPropertyValue(m[1]).trim();
+  }
+  function fmtRM(n) { return "RM " + Number(n || 0).toLocaleString("en-MY"); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  // Data snapshot — read from the "DASHBOARD DATA (TERKINI)" Google Sheet
+  // and the Research / Innovation / Harta Intelek / KIK files on 2026-08-28.
+  // This dashboard is static: to refresh figures, update this object.
+  var DATA = {
+    updatedAt: "2026-08-28",
+    trend: [
+      { year: 2020, pub: 42, inno: 11, ip: null },
+      { year: 2021, pub: 55, inno: 60, ip: 7 },
+      { year: 2022, pub: 60, inno: 30, ip: 8 },
+      { year: 2023, pub: 85, inno: 29, ip: 4 },
+      { year: 2024, pub: 44, inno: 27, ip: 12 },
+      { year: 2025, pub: 66, inno: 30, ip: 5 },
+      { year: 2026, pub: 9, inno: 1, ip: null }
+    ],
+    medals: { platinum: 1, emas: 30, perak: 106, gangsa: 25 },
+    jabatan: [
+      { code: "JP", count: 94 }, { code: "JKE", count: 91 }, { code: "JTMK", count: 45 },
+      { code: "JPA", count: 43 }, { code: "JMSK", count: 39 }, { code: "JKA", count: 38 }, { code: "JKM", count: 36 }
+    ],
+    topIndividu: [
+      { name: "Habsah Mohamad Sabli", count: 18 }, { name: "Natasha Afina Salem", count: 8 },
+      { name: "Nuwairani Azurawati binti Siha", count: 7 }, { name: "Nurul Asmahani binti Osman", count: 6 },
+      { name: "Ahmad Shahril bin Mohamad Shahudin", count: 5 }, { name: "Aisyah Suhailla Jili", count: 5 },
+      { name: "Bong Siaw Wee", count: 5 }, { name: "Chen Wong Keong", count: 5 },
+      { name: "Khairol Adha Ahmad", count: 5 }, { name: "Muhammad Najib Mohd Amin", count: 5 }
+    ],
+    geran: [
+      { name: "T-ARGS (MukahXplore)", value: 79000 },
+      { name: "ADUN N.57 Tellian", value: 80000 }
+    ],
+    funnel: { projekInovasi: 176, dikomersialkan: 0 },
+    hasilKomersialRM: 0,
+    kik: [
+      { year: 2026, title: "Hostel Integrated Visual Environment (HIVE)", group: "Kumpulan TIBOVATE", lead: "Jessie binti Selahat" },
+      { year: 2026, title: "Sistem Pemantauan Prestasi Kerja dan Pelaporan Masa Nyata (Real-Time)", group: "Kumpulan PRO-ED", lead: "Mohamad Sobri bin Suhaili" },
+      { year: 2023, title: "Mukah Trip Trekker (MTT)", group: "10th Division Technovators (TDT)", lead: "Ts. Lim Che Chien" }
+    ],
+    activities: [
+      { cat: "Penyelidikan", title: "Development of e-Health Education System using IoT and Web-based Application for People Living with Diabetes", people: "Muhamad Sufyan Safwan Mohamad Basir", dept: "JKE", year: 2025, note: "BEAM Journal, Nov 2025 · e-ISSN 2948-4049" },
+      { cat: "Penyelidikan", title: "Design and Development of an Electrical Power Prediction of a Small-Scale Hydrokinetic Turbine", people: "Diana Ringgau", dept: "JKE", year: 2025, note: "BEAM Journal, Nov 2025" },
+      { cat: "Penyelidikan", title: "Anomaly Detection for Overcurrent Flow in Smart Grid Systems Based on Smart Meter Data", people: "Ramos Ukar Yakobus", dept: "JKE", year: 2025, note: "BEAM Journal, Nov 2025" },
+      { cat: "Penyelidikan", title: "Basic Fluid Mechanics (Buku)", people: "Daniel Anak Edward Padang, Canarisa Nipi Anak Ah Lian, Norini binti Shamsudin", dept: "JKA", year: 2025, note: "Perpustakaan Negara Malaysia · e-ISBN 978-629-7710-25-9" },
+      { cat: "Inovasi", title: "Aplikasi Easy Moral", people: "Shakinah binti Mustapha et al.", dept: "JPA", year: 2024, note: "INNOFEST 2024 — Silver Award" },
+      { cat: "Inovasi", title: "PROPATH: Sistem Panduan Kerjaya untuk Pelajar Politeknik Mukah", people: "Jhonly Anak Kumbang et al.", dept: "JTMK", year: 2024, note: "Borneo Int'l Innovation & Invention Competition 2024" },
+      { cat: "Inovasi", title: "GWA Concrete: A Sustainable Approach to Urban Construction", people: "Dashiell D'Kaya Desmand, Muhd Faris Asyraf, Dr. Karlvin Jungan", dept: "JKA", year: 2024, note: "i-HESEGC 2024 — Silver & Outstanding Supervisor Award" },
+      { cat: "Inovasi", title: "Mini Power Case Generator", people: "Victor Teng Kok Leong et al.", dept: "JKA", year: 2024, note: "INNOFEST 2024 — Silver Award" },
+      { cat: "Inovasi", title: "JKM Prodis Lathe Portal", people: "Fazida Akhtar Abdullah et al.", dept: "JKM", year: 2024, note: "NSIEx 2024 — Bronze Award" },
+      { cat: "Harta Intelek", title: "Mukah Xplore", people: "Habsah Mohamad Sabli et al.", dept: "—", year: 2025, note: "Hak Cipta · REGISTERED" },
+      { cat: "Harta Intelek", title: "FAENCaS — Fire Alert with Email Notification, Call and SMS", people: "Ts. Mariati binti Masduki et al.", dept: "—", year: 2025, note: "Hak Cipta · REGISTERED" },
+      { cat: "Harta Intelek", title: "TRS-CORE (Centralized Operational Record of e-Discipline)", people: "Mazliza binti Roslan, Sophian bin Sout", dept: "—", year: 2026, note: "Hak Cipta · REGISTERED" },
+      { cat: "Harta Intelek", title: "Biometric Attendance System", people: "Ramos Ukar Anak Yakobus et al.", dept: "—", year: 2026, note: "Hak Cipta · REGISTERED" },
+      { cat: "KIK", title: "Sistem Pemantauan Prestasi Kerja dan Pelaporan Masa Nyata (Real-Time)", people: "Kumpulan PRO-ED (Ketua: Mohamad Sobri bin Suhaili)", dept: "JPA", year: 2026, note: "KIK — Wakil PMU 2026" },
+      { cat: "KIK", title: "Hostel Integrated Visual Environment (HIVE)", people: "Kumpulan TIBOVATE (Ketua: Jessie binti Selahat)", dept: "JMSK", year: 2026, note: "KIK — Wakil PMU 2026" },
+      { cat: "KIK", title: "Mukah Trip Trekker (MTT)", people: "Kumpulan 10th Division Technovators (Ketua: Ts. Lim Che Chien)", dept: "—", year: 2023, note: "KIK — Wakil PMU 2023" }
+    ]
+  };
+
+  var CAT_COLOR = { "Penyelidikan": "var(--cat-1)", "Inovasi": "var(--cat-2)", "Harta Intelek": "var(--cat-3)", "KIK": "var(--cat-4)" };
+
+  // ---------- derived KPI ----------
+  function computeKPI(data) {
+    var penerbitan = 0, inovasi = 0, ipBerdaftar = 0;
+    data.trend.forEach(function (r) {
+      penerbitan += Number(r.pub) || 0;
+      inovasi += Number(r.inno) || 0;
+      if (r.ip !== null && r.ip !== undefined && r.ip !== "") ipBerdaftar += Number(r.ip) || 0;
+    });
+    var geranRM = data.geran.reduce(function (a, g) { return a + (Number(g.value) || 0); }, 0);
+    var projekInovasi = Number(data.funnel.projekInovasi) || 0;
+    var kadarTukar = projekInovasi > 0 ? Math.round((ipBerdaftar / projekInovasi) * 100) : 0;
+    return {
+      penerbitan: penerbitan, inovasi: inovasi, ipBerdaftar: ipBerdaftar,
+      jumlahOutput: penerbitan + inovasi + ipBerdaftar,
+      geranRM: geranRM, kadarTukar: kadarTukar
+    };
+  }
+
+  // ---------- KPI cards ----------
+  function renderKPIs() {
+    var k = computeKPI(DATA);
+    var grid = document.getElementById("kpiGrid");
+    grid.innerHTML = "";
+
+    function tile(label, value, color, opts) {
+      opts = opts || {};
+      var el = document.createElement("div");
+      el.className = "kpi";
+      if (color) el.style.setProperty("--tile-color", resolveColor(color));
+      el.innerHTML =
+        '<div class="tile-label">' + label + '</div>' +
+        '<div class="value num' + (opts.flag ? ' flag' : '') + '">' + value + '</div>' +
+        (opts.sub ? '<div class="metric-name">' + opts.sub + '</div>' : '') +
+        (opts.flag ? '<span class="flag-note">&#9888; ' + opts.flag + '</span>' : '');
+      if (opts.spark) el.appendChild(sparkline(opts.spark, resolveColor(color || "var(--brand)")));
+      grid.appendChild(el);
+    }
+
+    var pubVals = DATA.trend.map(function (r) { return Number(r.pub) || 0; });
+    var innoVals = DATA.trend.map(function (r) { return Number(r.inno) || 0; });
+    var ipVals = DATA.trend.filter(function (r) { return r.ip !== null && r.ip !== undefined && r.ip !== ""; }).map(function (r) { return Number(r.ip) || 0; });
+
+    tile("Jumlah Output", k.jumlahOutput, "var(--brand)", { sub: "Penerbitan + Inovasi + Harta Intelek" });
+    tile("Penerbitan", k.penerbitan, "var(--cat-1)", { sub: "Sejak " + DATA.trend[0].year, spark: pubVals });
+    tile("Inovasi", k.inovasi, "var(--cat-2)", { sub: "Sejak " + DATA.trend[0].year, spark: innoVals });
+    tile("Harta Intelek Berdaftar", k.ipBerdaftar, "var(--cat-3)", { sub: "Tahun berdata", spark: ipVals });
+    tile("Kadar Tukar Inovasi &rarr; IP", k.kadarTukar + "%", "var(--cat-4)", { sub: k.ipBerdaftar + " daripada " + DATA.funnel.projekInovasi + " projek inovasi" });
+    tile("Geran Penyelidikan", fmtRM(k.geranRM), "var(--brand)", { sub: DATA.geran.length + " geran aktif" });
+    tile("Hasil Komersial", fmtRM(DATA.hasilKomersialRM), "var(--critical)", DATA.hasilKomersialRM === 0 ? { flag: "Belum ada pengkomersialan" } : { sub: "Setakat ini" });
+    tile("Projek KIK", DATA.kik.length, "var(--cat-4)", { sub: DATA.kik.map(function (p) { return p.year; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(" &amp; ") });
+  }
+
+  function sparkline(values, color) {
+    var w = 200, h = 30, pad = 3;
+    if (values.length < 2) values = values.concat(values);
+    var min = Math.min.apply(null, values), max = Math.max.apply(null, values);
+    if (min === max) { min -= 1; max += 1; }
+    var step = (w - pad * 2) / (values.length - 1);
+    var pts = values.map(function (v, i) {
+      var x = pad + i * step;
+      var y = h - pad - ((v - min) / (max - min)) * (h - pad * 2);
+      return [x, y];
+    });
+    var d = pts.map(function (pt, i) { return (i === 0 ? "M" : "L") + pt[0].toFixed(1) + "," + pt[1].toFixed(1); }).join(" ");
+
+    var ns = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("class", "spark");
+    svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+    svg.setAttribute("preserveAspectRatio", "none");
+
+    var path = document.createElementNS(ns, "path");
+    path.setAttribute("d", d);
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", color);
+    path.setAttribute("stroke-width", "2");
+    path.setAttribute("stroke-linecap", "round");
+    path.setAttribute("stroke-linejoin", "round");
+    svg.appendChild(path);
+
+    pts.forEach(function (pt, i) {
+      var c = document.createElementNS(ns, "circle");
+      c.setAttribute("cx", pt[0]); c.setAttribute("cy", pt[1]);
+      c.setAttribute("r", i === pts.length - 1 ? 3 : 1.5);
+      c.setAttribute("fill", i === pts.length - 1 ? color : "var(--surface-raised)");
+      c.setAttribute("stroke", color);
+      c.setAttribute("stroke-width", "1.3");
+      svg.appendChild(c);
+    });
+    return svg;
+  }
+
+  // ---------- Trend chart ----------
+  function renderTrendLegend() {
+    var el = document.getElementById("trendLegend");
+    var items = [
+      { name: "Penerbitan", color: "var(--cat-1)" },
+      { name: "Inovasi", color: "var(--cat-2)" },
+      { name: "Harta Intelek", color: "var(--cat-3)" }
+    ];
+    el.innerHTML = items.map(function (p) {
+      return '<span class="key"><span class="swatch" style="background:' + resolveColor(p.color) + '"></span>' + p.name + '</span>';
+    }).join("");
+  }
+
+  function renderTrendChart(highlightYear) {
+    var ns = "http://www.w3.org/2000/svg";
+    var svg = document.getElementById("trendChart");
+    svg.innerHTML = "";
+
+    var W = 640, H = 260;
+    var marginL = 34, marginR = 14, marginT = 14, marginB = 30;
+    var plotW = W - marginL - marginR, plotH = H - marginT - marginB;
+
+    var years = DATA.trend.map(function (r) { return r.year; }).sort(function (a, b) { return a - b; });
+    var allVals = [];
+    DATA.trend.forEach(function (r) {
+      allVals.push(Number(r.pub) || 0, Number(r.inno) || 0);
+      if (r.ip !== null && r.ip !== undefined && r.ip !== "") allVals.push(Number(r.ip) || 0);
+    });
+    var maxV = Math.max.apply(null, allVals.concat([1]));
+    var niceMax = Math.ceil(maxV / 20) * 20 || 20;
+
+    var gridColor = resolveColor("var(--grid)");
+    var baseColor = resolveColor("var(--baseline)");
+    var mutedColor = resolveColor("var(--ink-muted)");
+
+    var steps = 4;
+    for (var s = 0; s <= steps; s++) {
+      var val = (niceMax / steps) * s;
+      var y = marginT + plotH - (val / niceMax) * plotH;
+      var line = document.createElementNS(ns, "line");
+      line.setAttribute("x1", marginL); line.setAttribute("x2", W - marginR);
+      line.setAttribute("y1", y); line.setAttribute("y2", y);
+      line.setAttribute("stroke", gridColor);
+      line.setAttribute("stroke-width", "1");
+      svg.appendChild(line);
+
+      var lbl = document.createElementNS(ns, "text");
+      lbl.setAttribute("x", marginL - 8); lbl.setAttribute("y", y + 3);
+      lbl.setAttribute("text-anchor", "end");
+      lbl.setAttribute("font-size", "9.5");
+      lbl.setAttribute("fill", mutedColor);
+      lbl.textContent = val.toFixed(0);
+      svg.appendChild(lbl);
+    }
+
+    var baseline = document.createElementNS(ns, "line");
+    baseline.setAttribute("x1", marginL); baseline.setAttribute("x2", W - marginR);
+    baseline.setAttribute("y1", marginT + plotH); baseline.setAttribute("y2", marginT + plotH);
+    baseline.setAttribute("stroke", baseColor);
+    baseline.setAttribute("stroke-width", "1.2");
+    svg.appendChild(baseline);
+
+    var xStep = years.length > 1 ? plotW / (years.length - 1) : 0;
+    function xFor(yr) { return marginL + years.indexOf(yr) * xStep; }
+
+    years.forEach(function (yr) {
+      var x = xFor(yr);
+      var lbl = document.createElementNS(ns, "text");
+      lbl.setAttribute("x", x); lbl.setAttribute("y", H - 8);
+      lbl.setAttribute("text-anchor", "middle");
+      lbl.setAttribute("font-size", "10");
+      lbl.setAttribute("fill", mutedColor);
+      lbl.textContent = yr;
+      svg.appendChild(lbl);
+
+      if (yr === highlightYear) {
+        var vline = document.createElementNS(ns, "line");
+        vline.setAttribute("x1", x); vline.setAttribute("x2", x);
+        vline.setAttribute("y1", marginT); vline.setAttribute("y2", marginT + plotH);
+        vline.setAttribute("stroke", baseColor);
+        vline.setAttribute("stroke-width", "1");
+        vline.setAttribute("stroke-dasharray", "3,3");
+        svg.appendChild(vline);
+      }
+    });
+
+    var tooltip = document.getElementById("trendTooltip");
+    var wrap = svg.parentElement;
+
+    var series = [
+      { key: "pub", name: "Penerbitan", color: "var(--cat-1)" },
+      { key: "inno", name: "Inovasi", color: "var(--cat-2)" },
+      { key: "ip", name: "Harta Intelek", color: "var(--cat-3)" }
+    ];
+
+    series.forEach(function (s) {
+      var color = resolveColor(s.color);
+      var rows = DATA.trend.filter(function (r) { return r[s.key] !== null && r[s.key] !== undefined && r[s.key] !== ""; })
+        .slice().sort(function (a, b) { return a.year - b.year; });
+      var pts = rows.map(function (r) {
+        var v = Number(r[s.key]) || 0;
+        var x = xFor(r.year);
+        var y = marginT + plotH - (v / niceMax) * plotH;
+        return [x, y, v, r.year];
+      });
+      if (pts.length === 0) return;
+      var d = pts.map(function (pt, i) { return (i === 0 ? "M" : "L") + pt[0].toFixed(1) + "," + pt[1].toFixed(1); }).join(" ");
+
+      var path = document.createElementNS(ns, "path");
+      path.setAttribute("d", d);
+      path.setAttribute("fill", "none");
+      path.setAttribute("stroke", color);
+      path.setAttribute("stroke-width", "2");
+      path.setAttribute("stroke-linecap", "round");
+      path.setAttribute("stroke-linejoin", "round");
+      svg.appendChild(path);
+
+      pts.forEach(function (pt) {
+        var c = document.createElementNS(ns, "circle");
+        c.setAttribute("cx", pt[0]); c.setAttribute("cy", pt[1]);
+        c.setAttribute("r", pt[3] === highlightYear ? 4 : 2.6);
+        c.setAttribute("fill", "var(--surface-raised)");
+        c.setAttribute("stroke", color);
+        c.setAttribute("stroke-width", "2");
+        c.style.cursor = "pointer";
+        c.addEventListener("mouseenter", function (ev) { showTooltip(ev, s, pt[2], pt[3]); });
+        c.addEventListener("mousemove", positionTooltip);
+        c.addEventListener("mouseleave", hideTooltip);
+        svg.appendChild(c);
+      });
+    });
+
+    function showTooltip(ev, s, val, year) {
+      tooltip.innerHTML =
+        '<div class="t-title">' + s.name + ' &middot; ' + year + '</div>' +
+        '<div class="t-row"><span class="sw" style="background:' + resolveColor(s.color) + '"></span>' + val + ' rekod</div>';
+      tooltip.style.opacity = "1";
+      positionTooltip(ev);
+    }
+    function positionTooltip(ev) {
+      var rect = wrap.getBoundingClientRect();
+      tooltip.style.left = (ev.clientX - rect.left) + "px";
+      tooltip.style.top = (ev.clientY - rect.top - 10) + "px";
+    }
+    function hideTooltip() { tooltip.style.opacity = "0"; }
+  }
+
+  // ---------- Funnel ----------
+  function renderFunnel() {
+    var k = computeKPI(DATA);
+    var el = document.getElementById("funnel");
+    el.innerHTML = "";
+    var stages = [
+      { label: "Projek Inovasi", value: Number(DATA.funnel.projekInovasi) || 0 },
+      { label: "Harta Intelek Berdaftar", value: k.ipBerdaftar },
+      { label: "Dikomersialkan", value: Number(DATA.funnel.dikomersialkan) || 0 }
+    ];
+    var max = stages[0].value || 1;
+    var colors = ["var(--cat-1)", "var(--cat-3)", "var(--critical)"];
+    stages.forEach(function (stage, i) {
+      var pct = Math.max((stage.value / max) * 100, stage.value > 0 ? 6 : 3);
+      var stageEl = document.createElement("div");
+      stageEl.className = "funnel-stage";
+      stageEl.innerHTML =
+        '<div class="funnel-label-row"><span>' + stage.label + '</span><span class="n">' + stage.value + '</span></div>' +
+        '<div class="funnel-track"><div class="funnel-fill" style="width:' + pct.toFixed(1) + '%; background:' + resolveColor(colors[i]) + '">' +
+        Math.round((stage.value / max) * 100) + '%</div></div>' +
+        (i === 2 && stage.value === 0 ? '<div class="funnel-note">&#9888; Tiada projek dikomersialkan setakat ini</div>' : '');
+      el.appendChild(stageEl);
+    });
+  }
+
+  // ---------- Medal bars ----------
+  function renderMedalBars() {
+    var el = document.getElementById("medalBars");
+    el.innerHTML = "";
+    var tiers = [
+      { tier: "Platinum", count: DATA.medals.platinum, color: "var(--medal-platinum)" },
+      { tier: "Emas", count: DATA.medals.emas, color: "var(--medal-emas)" },
+      { tier: "Perak", count: DATA.medals.perak, color: "var(--medal-perak)" },
+      { tier: "Gangsa", count: DATA.medals.gangsa, color: "var(--medal-gangsa)" }
+    ];
+    var max = Math.max.apply(null, tiers.map(function (m) { return m.count; }).concat([1]));
+    tiers.forEach(function (m) {
+      var pct = (m.count / max) * 100;
+      var row = document.createElement("div");
+      row.className = "bar-row";
+      row.innerHTML =
+        '<span class="bar-label">' + m.tier + '</span>' +
+        '<span class="bar-track"><span class="bar-fill" style="width:' + pct.toFixed(1) + '%; background:' + resolveColor(m.color) + '"></span></span>' +
+        '<span class="bar-value">' + m.count + '</span>';
+      el.appendChild(row);
+    });
+  }
+
+  // ---------- Department bars ----------
+  function renderDeptBars() {
+    var el = document.getElementById("deptBars");
+    el.innerHTML = "";
+    var sorted = DATA.jabatan.slice().sort(function (a, b) { return b.count - a.count; });
+    var max = Math.max.apply(null, sorted.map(function (d) { return d.count; }).concat([1]));
+    sorted.forEach(function (d) {
+      var pct = (d.count / max) * 100;
+      var row = document.createElement("div");
+      row.className = "bar-row";
+      row.innerHTML =
+        '<span class="bar-label">' + esc(d.code) + '</span>' +
+        '<span class="bar-track"><span class="bar-fill" style="width:' + pct.toFixed(1) + '%; background:' + resolveColor("var(--cat-1)") + '"></span></span>' +
+        '<span class="bar-value">' + d.count + '</span>';
+      el.appendChild(row);
+    });
+  }
+
+  // ---------- Leaderboard ----------
+  function renderLeaderboard() {
+    var el = document.getElementById("leaderboard");
+    el.innerHTML = "";
+    var sorted = DATA.topIndividu.slice().sort(function (a, b) { return b.count - a.count; });
+    var max = Math.max.apply(null, sorted.map(function (p) { return p.count; }).concat([1]));
+    sorted.forEach(function (p, i) {
+      var pct = (p.count / max) * 100;
+      var row = document.createElement("div");
+      row.className = "bar-row";
+      row.innerHTML =
+        '<span class="bar-rank">' + (i + 1) + '</span>' +
+        '<span class="bar-label" style="width:170px;">' + esc(p.name) + '</span>' +
+        '<span class="bar-track"><span class="bar-fill" style="width:' + pct.toFixed(1) + '%; background:' + resolveColor("var(--brand)") + '"></span></span>' +
+        '<span class="bar-value">' + p.count + '</span>';
+      el.appendChild(row);
+    });
+  }
+
+  // ---------- Grants & KIK ----------
+  function renderGrants() {
+    var k = computeKPI(DATA);
+    document.getElementById("geranTotal").textContent = fmtRM(k.geranRM);
+    var el = document.getElementById("geranList");
+    el.innerHTML = DATA.geran.map(function (g) {
+      return '<li><span>' + esc(g.name) + '</span><span class="amt">' + fmtRM(g.value) + '</span></li>';
+    }).join("");
+  }
+
+  function renderKIK() {
+    var el = document.getElementById("kikList");
+    el.innerHTML = DATA.kik.slice().sort(function (a, b) { return b.year - a.year; }).map(function (k) {
+      return '<div class="kik-card">' +
+        '<div class="kik-title"><span class="kik-year">' + k.year + '</span>' + esc(k.title) + '</div>' +
+        '<div class="kik-meta">' + esc(k.group) + ' &middot; Ketua: ' + esc(k.lead) + '</div>' +
+        '</div>';
+    }).join("");
+  }
+
+  // ---------- Activity table ----------
+  function renderTable(yearFilter) {
+    var body = document.getElementById("activityBody");
+    body.innerHTML = "";
+    var rows = DATA.activities.filter(function (a) {
+      return yearFilter === "all" || a.year === Number(yearFilter);
+    });
+    if (rows.length === 0) {
+      body.innerHTML = '<tr><td colspan="5" style="color:var(--ink-muted); padding:18px 10px;">Tiada rekod bagi tahun ini.</td></tr>';
+      return;
+    }
+    rows = rows.slice().sort(function (a, b) { return b.year - a.year; });
+    rows.forEach(function (a) {
+      var color = CAT_COLOR[a.cat] || "var(--brand)";
+      var tr = document.createElement("tr");
+      tr.innerHTML =
+        '<td><span class="cat-chip"><span class="dot" style="background:' + resolveColor(color) + '"></span>' + esc(a.cat) + '</span></td>' +
+        '<td>' + esc(a.title) + '<div class="people">' + esc(a.people) + '</div></td>' +
+        '<td>' + esc(a.dept) + '</td>' +
+        '<td class="num-cell">' + a.year + '</td>' +
+        '<td class="note">' + esc(a.note) + '</td>';
+      body.appendChild(tr);
+    });
+  }
+
+  function allYears() {
+    var ys = DATA.trend.map(function (r) { return r.year; });
+    DATA.activities.forEach(function (a) { if (ys.indexOf(a.year) === -1) ys.push(a.year); });
+    DATA.kik.forEach(function (k) { if (ys.indexOf(k.year) === -1) ys.push(k.year); });
+    return ys.sort(function (a, b) { return a - b; });
+  }
+
+  function renderDisplay() {
+    var select = document.getElementById("yearSelect");
+    var currentVal = select.value || "all";
+    select.innerHTML = "";
+    var allOpt = document.createElement("option");
+    allOpt.value = "all";
+    allOpt.textContent = "Semua Tahun";
+    select.appendChild(allOpt);
+    allYears().forEach(function (yr) {
+      var opt = document.createElement("option");
+      opt.value = String(yr);
+      opt.textContent = yr;
+      select.appendChild(opt);
+    });
+    select.value = allYears().indexOf(Number(currentVal)) !== -1 || currentVal === "all" ? currentVal : "all";
+
+    renderKPIs();
+    renderTrendLegend();
+    renderTrendChart(select.value === "all" ? null : Number(select.value));
+    renderFunnel();
+    renderMedalBars();
+    renderDeptBars();
+    renderLeaderboard();
+    renderGrants();
+    renderKIK();
+    renderTable(select.value);
+
+    document.getElementById("lastUpdated").textContent =
+      "Dikemas kini: " + new Date(DATA.updatedAt).toLocaleDateString("ms-MY", { year: "numeric", month: "long", day: "numeric" });
+  }
+
+  document.getElementById("yearSelect").addEventListener("change", function () {
+    renderTrendChart(this.value === "all" ? null : Number(this.value));
+    renderTable(this.value);
+  });
+
+  renderDisplay();
+})();
+</script>
