@@ -2,7 +2,7 @@
 Agent for my workspace
 
 ## UPIK Dashboard
-`rdice-dashboard/index.html` is a self-contained KPI dashboard for
+`rdice-dashboard/index.html` is a self-contained, static KPI dashboard for
 Politeknik Mukah's UPIK unit (Penyelidikan, Inovasi & Pengkomersialan),
 built from the data in the `DASHBOARD DATA (TERKINI)` Google Sheet and the
 Research / Innovation / Harta Intelek / KIK records in the same Drive
@@ -10,11 +10,11 @@ folder. It covers publications, innovation, IP registrations, medals,
 department breakdown, top researchers, grants, KIK projects, and an
 innovation-to-commercialization funnel, filterable by year.
 
-The underlying data lives in a `<script type="application/json"
-id="upikData">` block near the top of the file, not in a JS object — edit
-it directly there for a one-off code change. When opened as a Claude
-Artifact, the page also has an in-app **Edit Data** panel: numbers can be
-updated directly in the browser and published live via the `artifact`
-runtime capability, so anyone with edit access to the artifact can update
-figures without touching code. Opened as a plain static file (outside
-Claude), the Edit panel still works but only saves to that browser tab.
+The dashboard has no in-page editing and no live connector sync by design,
+so it can stay a publicly shareable link (Claude's Artifact platform
+doesn't allow connector-backed pages — the kind needed for live Google
+Sheets sync — to be shared publicly). The data lives in a plain `DATA`
+object near the top of the inline `<script>`. To refresh the numbers,
+either edit that object directly, or ask Claude to pull the latest figures
+from the Sheet and republish — only people with edit access to the
+underlying Google Sheet (its admin) control what the numbers should be.
