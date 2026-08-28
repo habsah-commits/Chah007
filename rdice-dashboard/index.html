@@ -140,7 +140,7 @@
     gap: 10px;
     flex-wrap: wrap;
   }
-  select {
+  select, button {
     font: inherit;
     font-weight: 600;
     color: var(--ink);
@@ -150,6 +150,15 @@
     padding: 9px 14px;
     cursor: pointer;
   }
+  button.primary {
+    background: var(--brand);
+    color: #fff;
+    border-color: transparent;
+  }
+  button.ghost {
+    background: transparent;
+  }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
   .badge {
     font-size: 12px;
     font-weight: 600;
@@ -197,7 +206,6 @@
     height: 3px;
     background: var(--tile-color, var(--brand));
   }
-  .kpi.hero { grid-row: span 1; }
   .kpi .tile-label {
     font-size: 11px;
     font-weight: 700;
@@ -393,7 +401,6 @@
   }
   .info-list li:last-child { border-bottom: none; }
   .info-list .amt { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .info-list .meta { color: var(--ink-secondary); font-size: 12px; }
 
   .kik-card { padding: 12px 0; border-bottom: 1px solid var(--grid); }
   .kik-card:last-child { border-bottom: none; }
@@ -469,6 +476,99 @@
     padding: 1px 5px;
     font-size: 11.5px;
   }
+
+  /* ---- Edit panel ---- */
+  #editPanel {
+    display: none;
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 22px;
+  }
+  #editPanel.open { display: block; }
+  #editPanel h2 { font-size: 16px; margin: 0 0 4px; }
+  #editPanel .edit-intro { font-size: 12.5px; color: var(--ink-secondary); margin: 0 0 18px; }
+  .edit-section { margin-bottom: 22px; padding-bottom: 18px; border-bottom: 1px solid var(--grid); }
+  .edit-section:last-of-type { border-bottom: none; }
+  .edit-section h3 {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-secondary);
+    margin: 0 0 10px;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .field label { font-size: 11.5px; color: var(--ink-muted); }
+  .field input, .field select {
+    font: inherit;
+    font-weight: 400;
+    padding: 7px 9px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--plane);
+    color: var(--ink);
+    width: 100%;
+  }
+  .field-row {
+    display: grid;
+    gap: 10px;
+    align-items: end;
+    margin-bottom: 8px;
+  }
+  .row-remove {
+    padding: 7px 10px;
+    font-size: 12px;
+    color: var(--critical);
+    background: transparent;
+    border: 1px solid var(--border);
+  }
+  .row-add {
+    font-size: 12.5px;
+    padding: 8px 12px;
+    background: var(--plane);
+    margin-top: 4px;
+  }
+  .kpi-static-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    color: var(--ink-secondary);
+    padding: 4px 0;
+  }
+  .kpi-static-row strong { color: var(--ink); }
+  .edit-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    padding-top: 6px;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    background: var(--ink);
+    color: var(--surface);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 18px;
+    border-radius: 999px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 50;
+    max-width: 90vw;
+    text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(-4px); }
 </style>
 
 <div class="wrap">
@@ -480,16 +580,83 @@
       <p class="sub">Unit Penyelidikan, Inovasi &amp; Pengkomersialan &mdash; Penerbitan &middot; Inovasi &middot; Harta Intelek &middot; KIK &middot; Geran</p>
     </div>
     <div class="controls">
-      <span class="badge"><span class="dot"></span>Sumber: Google Sheet &ldquo;DASHBOARD DATA (TERKINI)&rdquo;</span>
+      <span class="badge"><span class="dot" id="sourceDot"></span><span id="sourceLabel">Sumber: Google Sheet &ldquo;DASHBOARD DATA (TERKINI)&rdquo;</span></span>
       <select id="yearSelect" aria-label="Tapis mengikut tahun"></select>
+      <button id="editToggleBtn" type="button">Edit Data</button>
     </div>
   </header>
+
+  <section id="editPanel" aria-label="Edit data papan pemuka">
+    <h2>Edit Data</h2>
+    <p class="edit-intro">Kemas kini nombor di bawah, kemudian tekan <strong>Simpan &amp; Terbitkan</strong>. Perubahan disiarkan serta-merta kepada sesiapa yang membuka papan pemuka ini.</p>
+
+    <div class="edit-section">
+      <h3>Trend Mengikut Tahun</h3>
+      <div id="trendEditRows"></div>
+      <button type="button" class="row-add" id="addTrendYearBtn">+ Tambah Tahun</button>
+    </div>
+
+    <div class="edit-section">
+      <h3>Rantaian Nilai &amp; Hasil Komersial</h3>
+      <div class="field-row" style="grid-template-columns: 1fr 1fr 1fr;">
+        <div class="field"><label>Projek Inovasi (jumlah keseluruhan)</label><input type="number" id="f-projekInovasi" min="0" step="1"></div>
+        <div class="field"><label>Dikomersialkan (bilangan projek)</label><input type="number" id="f-dikomersialkan" min="0" step="1"></div>
+        <div class="field"><label>Hasil Komersial (RM)</label><input type="number" id="f-hasilKomersialRM" min="0" step="1"></div>
+      </div>
+      <div class="kpi-static-row"><span>Harta Intelek Berdaftar (auto, jumlah lajur IP di atas)</span><strong id="autoIpBerdaftar">&mdash;</strong></div>
+    </div>
+
+    <div class="edit-section">
+      <h3>Pingat Inovasi</h3>
+      <div class="field-row" style="grid-template-columns: repeat(4, 1fr);">
+        <div class="field"><label>Platinum</label><input type="number" id="f-platinum" min="0" step="1"></div>
+        <div class="field"><label>Emas</label><input type="number" id="f-emas" min="0" step="1"></div>
+        <div class="field"><label>Perak</label><input type="number" id="f-perak" min="0" step="1"></div>
+        <div class="field"><label>Gangsa</label><input type="number" id="f-gangsa" min="0" step="1"></div>
+      </div>
+    </div>
+
+    <div class="edit-section">
+      <h3>Penerbitan Mengikut Jabatan</h3>
+      <div id="jabatanEditRows"></div>
+      <button type="button" class="row-add" id="addJabatanBtn">+ Tambah Jabatan</button>
+    </div>
+
+    <div class="edit-section">
+      <h3>Penyelidik Teratas</h3>
+      <div id="individuEditRows"></div>
+      <button type="button" class="row-add" id="addIndividuBtn">+ Tambah Penyelidik</button>
+    </div>
+
+    <div class="edit-section">
+      <h3>Geran Penyelidikan</h3>
+      <div id="geranEditRows"></div>
+      <button type="button" class="row-add" id="addGeranBtn">+ Tambah Geran</button>
+    </div>
+
+    <div class="edit-section">
+      <h3>Projek KIK</h3>
+      <div id="kikEditRows"></div>
+      <button type="button" class="row-add" id="addKikBtn">+ Tambah Projek KIK</button>
+    </div>
+
+    <div class="edit-section">
+      <h3>Senarai Aktiviti &amp; Rekod</h3>
+      <div id="activityEditRows"></div>
+      <button type="button" class="row-add" id="addActivityBtn">+ Tambah Rekod</button>
+    </div>
+
+    <div class="edit-actions">
+      <button type="button" id="cancelEditBtn" class="ghost">Batal</button>
+      <button type="button" id="saveEditBtn" class="primary">Simpan &amp; Terbitkan</button>
+    </div>
+  </section>
 
   <section class="kpi-grid" id="kpiGrid" aria-label="KPI Utama"></section>
 
   <section class="panel">
     <h2>Trend Penerbitan, Inovasi &amp; Harta Intelek</h2>
-    <p class="panel-sub">Bilangan output berdaftar mengikut tahun. Data harta intelek (IP) tersedia bagi 2021&ndash;2025.</p>
+    <p class="panel-sub">Bilangan output berdaftar mengikut tahun.</p>
     <div class="legend" id="trendLegend"></div>
     <div class="chart-scroll">
       <div style="position:relative;">
@@ -519,7 +686,7 @@
       <div id="deptBars"></div>
     </section>
     <section class="panel">
-      <h2>10 Penyelidik Teratas</h2>
+      <h2>Penyelidik Teratas</h2>
       <p class="panel-sub">Mengikut jumlah penerbitan/output.</p>
       <div id="leaderboard"></div>
     </section>
@@ -540,7 +707,7 @@
 
   <section class="panel">
     <h2>Senarai Aktiviti &amp; Rekod</h2>
-    <p class="panel-sub">Contoh rekod terkini dari Penyelidikan, Inovasi, Harta Intelek dan KIK &mdash; tapis mengikut tahun di atas.</p>
+    <p class="panel-sub">Tapis mengikut tahun menggunakan kawalan di atas.</p>
     <div class="chart-scroll">
       <table id="activityTable">
         <thead>
@@ -558,11 +725,82 @@
   </section>
 
   <footer class="note">
-    <span>Data diambil daripada Google Sheet <code>DASHBOARD DATA (TERKINI)</code> dan rekod Penyelidikan / Inovasi / Harta Intelek / KIK dalam folder Drive UPIK.</span>
+    <span id="sourceFooter">Data diambil daripada Google Sheet <code>DASHBOARD DATA (TERKINI)</code> dan rekod Penyelidikan / Inovasi / Harta Intelek / KIK.</span>
     <span id="lastUpdated"></span>
   </footer>
 
 </div>
+
+<div class="toast" id="toast"></div>
+
+<script type="application/json" id="upikData">
+{
+  "meta": {
+    "source": "Google Sheet: DASHBOARD DATA (TERKINI)",
+    "updatedAt": "2026-08-08T12:46:18.483Z"
+  },
+  "trend": [
+    { "year": 2020, "pub": 42, "inno": 11, "ip": null },
+    { "year": 2021, "pub": 55, "inno": 60, "ip": 7 },
+    { "year": 2022, "pub": 60, "inno": 30, "ip": 8 },
+    { "year": 2023, "pub": 85, "inno": 29, "ip": 4 },
+    { "year": 2024, "pub": 44, "inno": 27, "ip": 12 },
+    { "year": 2025, "pub": 66, "inno": 30, "ip": 5 },
+    { "year": 2026, "pub": 9, "inno": 1, "ip": null }
+  ],
+  "medals": { "platinum": 1, "emas": 30, "perak": 106, "gangsa": 25 },
+  "jabatan": [
+    { "code": "JP", "count": 94 },
+    { "code": "JKE", "count": 91 },
+    { "code": "JTMK", "count": 45 },
+    { "code": "JPA", "count": 43 },
+    { "code": "JMSK", "count": 39 },
+    { "code": "JKA", "count": 38 },
+    { "code": "JKM", "count": 36 }
+  ],
+  "topIndividu": [
+    { "name": "Habsah Mohamad Sabli", "count": 18 },
+    { "name": "Natasha Afina Salem", "count": 8 },
+    { "name": "Nuwairani Azurawati binti Siha", "count": 7 },
+    { "name": "Nurul Asmahani binti Osman", "count": 6 },
+    { "name": "Ahmad Shahril bin Mohamad Shahudin", "count": 5 },
+    { "name": "Aisyah Suhailla Jili", "count": 5 },
+    { "name": "Bong Siaw Wee", "count": 5 },
+    { "name": "Chen Wong Keong", "count": 5 },
+    { "name": "Khairol Adha Ahmad", "count": 5 },
+    { "name": "Muhammad Najib Mohd Amin", "count": 5 }
+  ],
+  "geran": [
+    { "name": "T-ARGS (MukahXplore)", "value": 79000 },
+    { "name": "ADUN N.57 Tellian", "value": 80000 }
+  ],
+  "kik": [
+    { "year": 2026, "title": "Hostel Integrated Visual Environment (HIVE)", "group": "Kumpulan TIBOVATE", "lead": "Jessie binti Selahat", "dept": "Jabatan Matematik, Sains & Komputer" },
+    { "year": 2026, "title": "Sistem Pemantauan Prestasi Kerja dan Pelaporan Masa Nyata (Real-Time)", "group": "Kumpulan PRO-ED", "lead": "Mohamad Sobri bin Suhaili", "dept": "Jabatan Pengajian Am" },
+    { "year": 2023, "title": "Mukah Trip Trekker (MTT)", "group": "10th Division Technovators (TDT)", "lead": "Ts. Lim Che Chien", "dept": "Wakil PMU" }
+  ],
+  "funnel": { "projekInovasi": 176, "dikomersialkan": 0 },
+  "hasilKomersialRM": 0,
+  "activities": [
+    { "cat": "Penyelidikan", "title": "Development of e-Health Education System using IoT and Web-based Application for People Living with Diabetes", "people": "Muhamad Sufyan Safwan Mohamad Basir", "dept": "JKE", "year": 2025, "note": "BEAM Journal, Nov 2025 · e-ISSN 2948-4049" },
+    { "cat": "Penyelidikan", "title": "Design and Development of an Electrical Power Prediction of a Small-Scale Hydrokinetic Turbine", "people": "Diana Ringgau", "dept": "JKE", "year": 2025, "note": "BEAM Journal, Nov 2025" },
+    { "cat": "Penyelidikan", "title": "Anomaly Detection for Overcurrent Flow in Smart Grid Systems Based on Smart Meter Data", "people": "Ramos Ukar Yakobus", "dept": "JKE", "year": 2025, "note": "BEAM Journal, Nov 2025" },
+    { "cat": "Penyelidikan", "title": "Basic Fluid Mechanics (Buku)", "people": "Daniel Anak Edward Padang, Canarisa Nipi Anak Ah Lian, Norini binti Shamsudin", "dept": "JKA", "year": 2025, "note": "Perpustakaan Negara Malaysia · e-ISBN 978-629-7710-25-9" },
+    { "cat": "Inovasi", "title": "Aplikasi Easy Moral", "people": "Shakinah binti Mustapha et al.", "dept": "JPA", "year": 2024, "note": "INNOFEST 2024 — Silver Award" },
+    { "cat": "Inovasi", "title": "PROPATH: Sistem Panduan Kerjaya untuk Pelajar Politeknik Mukah", "people": "Jhonly Anak Kumbang et al.", "dept": "JTMK", "year": 2024, "note": "Borneo Int'l Innovation & Invention Competition 2024" },
+    { "cat": "Inovasi", "title": "GWA Concrete: A Sustainable Approach to Urban Construction", "people": "Dashiell D'Kaya Desmand, Muhd Faris Asyraf, Dr. Karlvin Jungan", "dept": "JKA", "year": 2024, "note": "i-HESEGC 2024 — Silver & Outstanding Supervisor Award" },
+    { "cat": "Inovasi", "title": "Mini Power Case Generator", "people": "Victor Teng Kok Leong et al.", "dept": "JKA", "year": 2024, "note": "INNOFEST 2024 — Silver Award" },
+    { "cat": "Inovasi", "title": "JKM Prodis Lathe Portal", "people": "Fazida Akhtar Abdullah et al.", "dept": "JKM", "year": 2024, "note": "NSIEx 2024 — Bronze Award" },
+    { "cat": "Harta Intelek", "title": "Mukah Xplore", "people": "Habsah Mohamad Sabli et al.", "dept": "—", "year": 2025, "note": "Hak Cipta · REGISTERED" },
+    { "cat": "Harta Intelek", "title": "FAENCaS — Fire Alert with Email Notification, Call and SMS", "people": "Ts. Mariati binti Masduki et al.", "dept": "—", "year": 2025, "note": "Hak Cipta · REGISTERED" },
+    { "cat": "Harta Intelek", "title": "TRS-CORE (Centralized Operational Record of e-Discipline)", "people": "Mazliza binti Roslan, Sophian bin Sout", "dept": "—", "year": 2026, "note": "Hak Cipta · REGISTERED" },
+    { "cat": "Harta Intelek", "title": "Biometric Attendance System", "people": "Ramos Ukar Anak Yakobus et al.", "dept": "—", "year": 2026, "note": "Hak Cipta · REGISTERED" },
+    { "cat": "KIK", "title": "Sistem Pemantauan Prestasi Kerja dan Pelaporan Masa Nyata (Real-Time)", "people": "Kumpulan PRO-ED (Ketua: Mohamad Sobri bin Suhaili)", "dept": "JPA", "year": 2026, "note": "KIK — Wakil PMU 2026" },
+    { "cat": "KIK", "title": "Hostel Integrated Visual Environment (HIVE)", "people": "Kumpulan TIBOVATE (Ketua: Jessie binti Selahat)", "dept": "JMSK", "year": 2026, "note": "KIK — Wakil PMU 2026" },
+    { "cat": "KIK", "title": "Mukah Trip Trekker (MTT)", "people": "Kumpulan 10th Division Technovators (Ketua: Ts. Lim Che Chien)", "dept": "—", "year": 2023, "note": "KIK — Wakil PMU 2023" }
+  ]
+}
+</script>
 
 <script>
 (function () {
@@ -573,99 +811,42 @@
     if (!m) return varExpr;
     return getComputedStyle(document.documentElement).getPropertyValue(m[1]).trim();
   }
-  function fmtRM(n) {
-    return "RM " + n.toLocaleString("en-MY");
+  function fmtRM(n) { return "RM " + Number(n || 0).toLocaleString("en-MY"); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
   }
 
-  var DATA = {
-    pub:  { years: [2020,2021,2022,2023,2024,2025,2026], values: [42,55,60,85,44,66,9] },
-    inno: { years: [2020,2021,2022,2023,2024,2025,2026], values: [11,60,30,29,27,30,1] },
-    ip:   { years: [2021,2022,2023,2024,2025],           values: [7,8,4,12,5] },
-
-    kpi: {
-      jumlahOutput: 585,
-      penerbitan: 361,
-      inovasi: 188,
-      ipBerdaftar: 36,
-      kadarTukar: 20,
-      geranRM: 159000,
-      hasilKomersialRM: 0,
-      kikProjek: 3
-    },
-
-    medals: [
-      { tier: "Platinum", count: 1,   color: "var(--medal-platinum)" },
-      { tier: "Emas",     count: 30,  color: "var(--medal-emas)" },
-      { tier: "Perak",    count: 106, color: "var(--medal-perak)" },
-      { tier: "Gangsa",   count: 25,  color: "var(--medal-gangsa)" }
-    ],
-
-    jabatan: [
-      { code: "JP",   count: 94 },
-      { code: "JKE",  count: 91 },
-      { code: "JTMK", count: 45 },
-      { code: "JPA",  count: 43 },
-      { code: "JMSK", count: 39 },
-      { code: "JKA",  count: 38 },
-      { code: "JKM",  count: 36 }
-    ],
-
-    topIndividu: [
-      { name: "Habsah Mohamad Sabli", count: 18 },
-      { name: "Natasha Afina Salem", count: 8 },
-      { name: "Nuwairani Azurawati binti Siha", count: 7 },
-      { name: "Nurul Asmahani binti Osman", count: 6 },
-      { name: "Ahmad Shahril bin Mohamad Shahudin", count: 5 },
-      { name: "Aisyah Suhailla Jili", count: 5 },
-      { name: "Bong Siaw Wee", count: 5 },
-      { name: "Chen Wong Keong", count: 5 },
-      { name: "Khairol Adha Ahmad", count: 5 },
-      { name: "Muhammad Najib Mohd Amin", count: 5 }
-    ],
-
-    rantaian: [
-      { label: "Projek Inovasi", value: 176 },
-      { label: "Harta Intelek Berdaftar", value: 36 },
-      { label: "Dikomersialkan", value: 0 }
-    ],
-
-    geran: [
-      { name: "T-ARGS (MukahXplore)", value: 79000 },
-      { name: "ADUN N.57 Tellian", value: 80000 }
-    ],
-
-    kik: [
-      { year: 2026, title: "Hostel Integrated Visual Environment (HIVE)", group: "Kumpulan TIBOVATE", lead: "Jessie binti Selahat", dept: "Jabatan Matematik, Sains &amp; Komputer" },
-      { year: 2026, title: "Sistem Pemantauan Prestasi Kerja dan Pelaporan Masa Nyata (Real-Time)", group: "Kumpulan PRO-ED", lead: "Mohamad Sobri bin Suhaili", dept: "Jabatan Pengajian Am" },
-      { year: 2023, title: "Mukah Trip Trekker (MTT)", group: "10th Division Technovators (TDT)", lead: "Ts. Lim Che Chien", dept: "Wakil PMU" }
-    ],
-
-    activities: [
-      { cat: "Penyelidikan", title: "Development of e-Health Education System using IoT and Web-based Application for People Living with Diabetes", people: "Muhamad Sufyan Safwan Mohamad Basir", dept: "JKE", year: 2025, note: "BEAM Journal, Nov 2025 &middot; e-ISSN 2948-4049" },
-      { cat: "Penyelidikan", title: "Design and Development of an Electrical Power Prediction of a Small-Scale Hydrokinetic Turbine", people: "Diana Ringgau", dept: "JKE", year: 2025, note: "BEAM Journal, Nov 2025" },
-      { cat: "Penyelidikan", title: "Anomaly Detection for Overcurrent Flow in Smart Grid Systems Based on Smart Meter Data", people: "Ramos Ukar Yakobus", dept: "JKE", year: 2025, note: "BEAM Journal, Nov 2025" },
-      { cat: "Penyelidikan", title: "Basic Fluid Mechanics (Buku)", people: "Daniel Anak Edward Padang, Canarisa Nipi Anak Ah Lian, Norini binti Shamsudin", dept: "JKA", year: 2025, note: "Perpustakaan Negara Malaysia &middot; e-ISBN 978-629-7710-25-9" },
-      { cat: "Inovasi", title: "Aplikasi Easy Moral", people: "Shakinah binti Mustapha et al.", dept: "JPA", year: 2024, note: "INNOFEST 2024 &mdash; Silver Award" },
-      { cat: "Inovasi", title: "PROPATH: Sistem Panduan Kerjaya untuk Pelajar Politeknik Mukah", people: "Jhonly Anak Kumbang et al.", dept: "JTMK", year: 2024, note: "Borneo Int'l Innovation &amp; Invention Competition 2024" },
-      { cat: "Inovasi", title: "GWA Concrete: A Sustainable Approach to Urban Construction", people: "Dashiell D'Kaya Desmand, Muhd Faris Asyraf, Dr. Karlvin Jungan", dept: "JKA", year: 2024, note: "i-HESEGC 2024 &mdash; Silver &amp; Outstanding Supervisor Award" },
-      { cat: "Inovasi", title: "Mini Power Case Generator", people: "Victor Teng Kok Leong et al.", dept: "JKA", year: 2024, note: "INNOFEST 2024 &mdash; Silver Award" },
-      { cat: "Inovasi", title: "JKM Prodis Lathe Portal", people: "Fazida Akhtar Abdullah et al.", dept: "JKM", year: 2024, note: "NSIEx 2024 &mdash; Bronze Award" },
-      { cat: "Harta Intelek", title: "Mukah Xplore", people: "Habsah Mohamad Sabli et al.", dept: "&mdash;", year: 2025, note: "Hak Cipta &middot; REGISTERED" },
-      { cat: "Harta Intelek", title: "FAENCaS &mdash; Fire Alert with Email Notification, Call and SMS", people: "Ts. Mariati binti Masduki et al.", dept: "&mdash;", year: 2025, note: "Hak Cipta &middot; REGISTERED" },
-      { cat: "Harta Intelek", title: "TRS-CORE (Centralized Operational Record of e-Discipline)", people: "Mazliza binti Roslan, Sophian bin Sout", dept: "&mdash;", year: 2026, note: "Hak Cipta &middot; REGISTERED" },
-      { cat: "Harta Intelek", title: "Biometric Attendance System", people: "Ramos Ukar Anak Yakobus et al.", dept: "&mdash;", year: 2026, note: "Hak Cipta &middot; REGISTERED" },
-      { cat: "KIK", title: "Sistem Pemantauan Prestasi Kerja dan Pelaporan Masa Nyata (Real-Time)", people: "Kumpulan PRO-ED (Ketua: Mohamad Sobri bin Suhaili)", dept: "JPA", year: 2026, note: "KIK &mdash; Wakil PMU 2026" },
-      { cat: "KIK", title: "Hostel Integrated Visual Environment (HIVE)", people: "Kumpulan TIBOVATE (Ketua: Jessie binti Selahat)", dept: "JMSK", year: 2026, note: "KIK &mdash; Wakil PMU 2026" },
-      { cat: "KIK", title: "Mukah Trip Trekker (MTT)", people: "Kumpulan 10th Division Technovators (Ketua: Ts. Lim Che Chien)", dept: "&mdash;", year: 2023, note: "KIK &mdash; Wakil PMU 2023" }
-    ]
-  };
-
+  var DATA = JSON.parse(document.getElementById("upikData").textContent);
   var CAT_COLOR = { "Penyelidikan": "var(--cat-1)", "Inovasi": "var(--cat-2)", "Harta Intelek": "var(--cat-3)", "KIK": "var(--cat-4)" };
-  var ALL_YEARS = [2020,2021,2022,2023,2024,2025,2026];
+  var CATEGORIES = ["Penyelidikan", "Inovasi", "Harta Intelek", "KIK"];
+
+  var artifactCap = null;
+  var draft = null; // working copy while the edit panel is open
+
+  // ---------- derived KPI ----------
+  function computeKPI(data) {
+    var penerbitan = 0, inovasi = 0, ipBerdaftar = 0;
+    data.trend.forEach(function (r) {
+      penerbitan += Number(r.pub) || 0;
+      inovasi += Number(r.inno) || 0;
+      if (r.ip !== null && r.ip !== undefined && r.ip !== "") ipBerdaftar += Number(r.ip) || 0;
+    });
+    var geranRM = data.geran.reduce(function (a, g) { return a + (Number(g.value) || 0); }, 0);
+    var kikProjek = data.kik.length;
+    var projekInovasi = Number(data.funnel.projekInovasi) || 0;
+    var kadarTukar = projekInovasi > 0 ? Math.round((ipBerdaftar / projekInovasi) * 100) : 0;
+    return {
+      penerbitan: penerbitan, inovasi: inovasi, ipBerdaftar: ipBerdaftar,
+      jumlahOutput: penerbitan + inovasi + ipBerdaftar,
+      geranRM: geranRM, kikProjek: kikProjek, kadarTukar: kadarTukar
+    };
+  }
 
   // ---------- KPI cards ----------
   function renderKPIs() {
-    var k = DATA.kpi;
+    var k = computeKPI(DATA);
     var grid = document.getElementById("kpiGrid");
     grid.innerHTML = "";
 
@@ -679,22 +860,27 @@
         '<div class="value num' + (opts.flag ? ' flag' : '') + '">' + value + '</div>' +
         (opts.sub ? '<div class="metric-name">' + opts.sub + '</div>' : '') +
         (opts.flag ? '<span class="flag-note">&#9888; ' + opts.flag + '</span>' : '');
-      if (opts.spark) el.appendChild(sparkline(opts.spark.values, resolveColor(color || "var(--brand)")));
+      if (opts.spark) el.appendChild(sparkline(opts.spark, resolveColor(color || "var(--brand)")));
       grid.appendChild(el);
     }
 
+    var pubVals = DATA.trend.map(function (r) { return Number(r.pub) || 0; });
+    var innoVals = DATA.trend.map(function (r) { return Number(r.inno) || 0; });
+    var ipVals = DATA.trend.filter(function (r) { return r.ip !== null && r.ip !== undefined && r.ip !== ""; }).map(function (r) { return Number(r.ip) || 0; });
+
     tile("Jumlah Output", k.jumlahOutput, "var(--brand)", { sub: "Penerbitan + Inovasi + Harta Intelek" });
-    tile("Penerbitan", k.penerbitan, "var(--cat-1)", { sub: "Sejak 2020", spark: { values: DATA.pub.values } });
-    tile("Inovasi", k.inovasi, "var(--cat-2)", { sub: "Sejak 2020", spark: { values: DATA.inno.values } });
-    tile("Harta Intelek Berdaftar", k.ipBerdaftar, "var(--cat-3)", { sub: "2021–2025", spark: { values: DATA.ip.values } });
-    tile("Kadar Tukar Inovasi &rarr; IP", k.kadarTukar + "%", "var(--cat-4)", { sub: "36 daripada 176 projek inovasi" });
-    tile("Geran Penyelidikan", fmtRM(k.geranRM), "var(--brand)", { sub: "2 geran aktif" });
-    tile("Hasil Komersial", fmtRM(k.hasilKomersialRM), "var(--critical)", { flag: "Belum ada pengkomersialan" });
-    tile("Projek KIK", k.kikProjek, "var(--cat-4)", { sub: "2023 &amp; 2026" });
+    tile("Penerbitan", k.penerbitan, "var(--cat-1)", { sub: "Sejak " + DATA.trend[0].year, spark: pubVals });
+    tile("Inovasi", k.inovasi, "var(--cat-2)", { sub: "Sejak " + DATA.trend[0].year, spark: innoVals });
+    tile("Harta Intelek Berdaftar", k.ipBerdaftar, "var(--cat-3)", { sub: "Tahun berdata", spark: ipVals });
+    tile("Kadar Tukar Inovasi &rarr; IP", k.kadarTukar + "%", "var(--cat-4)", { sub: k.ipBerdaftar + " daripada " + DATA.funnel.projekInovasi + " projek inovasi" });
+    tile("Geran Penyelidikan", fmtRM(k.geranRM), "var(--brand)", { sub: DATA.geran.length + " geran aktif" });
+    tile("Hasil Komersial", fmtRM(DATA.hasilKomersialRM), "var(--critical)", DATA.hasilKomersialRM === 0 ? { flag: "Belum ada pengkomersialan" } : { sub: "Setakat ini" });
+    tile("Projek KIK", k.kikProjek, "var(--cat-4)", { sub: DATA.kik.map(function (p) { return p.year; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(" &amp; ") });
   }
 
   function sparkline(values, color) {
     var w = 200, h = 30, pad = 3;
+    if (values.length < 2) values = values.concat(values);
     var min = Math.min.apply(null, values), max = Math.max.apply(null, values);
     if (min === max) { min -= 1; max += 1; }
     var step = (w - pad * 2) / (values.length - 1);
@@ -754,8 +940,13 @@
     var marginL = 34, marginR = 14, marginT = 14, marginB = 30;
     var plotW = W - marginL - marginR, plotH = H - marginT - marginB;
 
-    var allVals = DATA.pub.values.concat(DATA.inno.values).concat(DATA.ip.values);
-    var maxV = Math.max.apply(null, allVals);
+    var years = DATA.trend.map(function (r) { return r.year; }).sort(function (a, b) { return a - b; });
+    var allVals = [];
+    DATA.trend.forEach(function (r) {
+      allVals.push(Number(r.pub) || 0, Number(r.inno) || 0);
+      if (r.ip !== null && r.ip !== undefined && r.ip !== "") allVals.push(Number(r.ip) || 0);
+    });
+    var maxV = Math.max.apply(null, allVals.concat([1]));
     var niceMax = Math.ceil(maxV / 20) * 20 || 20;
 
     var gridColor = resolveColor("var(--grid)");
@@ -789,10 +980,10 @@
     baseline.setAttribute("stroke-width", "1.2");
     svg.appendChild(baseline);
 
-    var xStep = plotW / (ALL_YEARS.length - 1);
-    function xFor(yr) { return marginL + ALL_YEARS.indexOf(yr) * xStep; }
+    var xStep = years.length > 1 ? plotW / (years.length - 1) : 0;
+    function xFor(yr) { return marginL + years.indexOf(yr) * xStep; }
 
-    ALL_YEARS.forEach(function (yr) {
+    years.forEach(function (yr) {
       var x = xFor(yr);
       var lbl = document.createElementNS(ns, "text");
       lbl.setAttribute("x", x); lbl.setAttribute("y", H - 8);
@@ -817,19 +1008,22 @@
     var wrap = svg.parentElement;
 
     var series = [
-      { key: "pub", name: "Penerbitan", color: "var(--cat-1)", data: DATA.pub },
-      { key: "inno", name: "Inovasi", color: "var(--cat-2)", data: DATA.inno },
-      { key: "ip", name: "Harta Intelek", color: "var(--cat-3)", data: DATA.ip }
+      { key: "pub", name: "Penerbitan", color: "var(--cat-1)" },
+      { key: "inno", name: "Inovasi", color: "var(--cat-2)" },
+      { key: "ip", name: "Harta Intelek", color: "var(--cat-3)" }
     ];
 
     series.forEach(function (s) {
       var color = resolveColor(s.color);
-      var pts = s.data.years.map(function (yr, i) {
-        var v = s.data.values[i];
-        var x = xFor(yr);
+      var rows = DATA.trend.filter(function (r) { return r[s.key] !== null && r[s.key] !== undefined && r[s.key] !== ""; })
+        .slice().sort(function (a, b) { return a.year - b.year; });
+      var pts = rows.map(function (r) {
+        var v = Number(r[s.key]) || 0;
+        var x = xFor(r.year);
         var y = marginT + plotH - (v / niceMax) * plotH;
-        return [x, y, v, yr];
+        return [x, y, v, r.year];
       });
+      if (pts.length === 0) return;
       var d = pts.map(function (pt, i) { return (i === 0 ? "M" : "L") + pt[0].toFixed(1) + "," + pt[1].toFixed(1); }).join(" ");
 
       var path = document.createElementNS(ns, "path");
@@ -873,19 +1067,25 @@
 
   // ---------- Funnel ----------
   function renderFunnel() {
+    var k = computeKPI(DATA);
     var el = document.getElementById("funnel");
     el.innerHTML = "";
-    var max = DATA.rantaian[0].value;
+    var stages = [
+      { label: "Projek Inovasi", value: Number(DATA.funnel.projekInovasi) || 0 },
+      { label: "Harta Intelek Berdaftar", value: k.ipBerdaftar },
+      { label: "Dikomersialkan", value: Number(DATA.funnel.dikomersialkan) || 0 }
+    ];
+    var max = stages[0].value || 1;
     var colors = ["var(--cat-1)", "var(--cat-3)", "var(--critical)"];
-    DATA.rantaian.forEach(function (stage, i) {
-      var pct = max ? Math.max((stage.value / max) * 100, stage.value > 0 ? 6 : 3) : 0;
+    stages.forEach(function (stage, i) {
+      var pct = Math.max((stage.value / max) * 100, stage.value > 0 ? 6 : 3);
       var stageEl = document.createElement("div");
       stageEl.className = "funnel-stage";
       stageEl.innerHTML =
         '<div class="funnel-label-row"><span>' + stage.label + '</span><span class="n">' + stage.value + '</span></div>' +
         '<div class="funnel-track"><div class="funnel-fill" style="width:' + pct.toFixed(1) + '%; background:' + resolveColor(colors[i]) + '">' +
-        (max ? Math.round((stage.value / max) * 100) + '%' : '') + '</div></div>' +
-        (stage.value === 0 ? '<div class="funnel-note">&#9888; Tiada projek dikomersialkan setakat ini</div>' : '');
+        Math.round((stage.value / max) * 100) + '%</div></div>' +
+        (i === 2 && stage.value === 0 ? '<div class="funnel-note">&#9888; Tiada projek dikomersialkan setakat ini</div>' : '');
       el.appendChild(stageEl);
     });
   }
@@ -894,9 +1094,15 @@
   function renderMedalBars() {
     var el = document.getElementById("medalBars");
     el.innerHTML = "";
-    var max = Math.max.apply(null, DATA.medals.map(function (m) { return m.count; }));
-    DATA.medals.forEach(function (m) {
-      var pct = max ? (m.count / max) * 100 : 0;
+    var tiers = [
+      { tier: "Platinum", count: DATA.medals.platinum, color: "var(--medal-platinum)" },
+      { tier: "Emas", count: DATA.medals.emas, color: "var(--medal-emas)" },
+      { tier: "Perak", count: DATA.medals.perak, color: "var(--medal-perak)" },
+      { tier: "Gangsa", count: DATA.medals.gangsa, color: "var(--medal-gangsa)" }
+    ];
+    var max = Math.max.apply(null, tiers.map(function (m) { return m.count; }).concat([1]));
+    tiers.forEach(function (m) {
+      var pct = (m.count / max) * 100;
       var row = document.createElement("div");
       row.className = "bar-row";
       row.innerHTML =
@@ -912,13 +1118,13 @@
     var el = document.getElementById("deptBars");
     el.innerHTML = "";
     var sorted = DATA.jabatan.slice().sort(function (a, b) { return b.count - a.count; });
-    var max = sorted[0].count;
+    var max = Math.max.apply(null, sorted.map(function (d) { return d.count; }).concat([1]));
     sorted.forEach(function (d) {
       var pct = (d.count / max) * 100;
       var row = document.createElement("div");
       row.className = "bar-row";
       row.innerHTML =
-        '<span class="bar-label">' + d.code + '</span>' +
+        '<span class="bar-label">' + esc(d.code) + '</span>' +
         '<span class="bar-track"><span class="bar-fill" style="width:' + pct.toFixed(1) + '%; background:' + resolveColor("var(--cat-1)") + '"></span></span>' +
         '<span class="bar-value">' + d.count + '</span>';
       el.appendChild(row);
@@ -929,14 +1135,15 @@
   function renderLeaderboard() {
     var el = document.getElementById("leaderboard");
     el.innerHTML = "";
-    var max = DATA.topIndividu[0].count;
-    DATA.topIndividu.forEach(function (p, i) {
+    var sorted = DATA.topIndividu.slice().sort(function (a, b) { return b.count - a.count; });
+    var max = Math.max.apply(null, sorted.map(function (p) { return p.count; }).concat([1]));
+    sorted.forEach(function (p, i) {
       var pct = (p.count / max) * 100;
       var row = document.createElement("div");
       row.className = "bar-row";
       row.innerHTML =
         '<span class="bar-rank">' + (i + 1) + '</span>' +
-        '<span class="bar-label" style="width:170px;">' + p.name + '</span>' +
+        '<span class="bar-label" style="width:170px;">' + esc(p.name) + '</span>' +
         '<span class="bar-track"><span class="bar-fill" style="width:' + pct.toFixed(1) + '%; background:' + resolveColor("var(--brand)") + '"></span></span>' +
         '<span class="bar-value">' + p.count + '</span>';
       el.appendChild(row);
@@ -945,19 +1152,20 @@
 
   // ---------- Grants & KIK ----------
   function renderGrants() {
-    document.getElementById("geranTotal").textContent = fmtRM(DATA.geran.reduce(function (a, g) { return a + g.value; }, 0));
+    var k = computeKPI(DATA);
+    document.getElementById("geranTotal").textContent = fmtRM(k.geranRM);
     var el = document.getElementById("geranList");
     el.innerHTML = DATA.geran.map(function (g) {
-      return '<li><span>' + g.name + '</span><span class="amt">' + fmtRM(g.value) + '</span></li>';
+      return '<li><span>' + esc(g.name) + '</span><span class="amt">' + fmtRM(g.value) + '</span></li>';
     }).join("");
   }
 
   function renderKIK() {
     var el = document.getElementById("kikList");
-    el.innerHTML = DATA.kik.map(function (k) {
+    el.innerHTML = DATA.kik.slice().sort(function (a, b) { return b.year - a.year; }).map(function (k) {
       return '<div class="kik-card">' +
-        '<div class="kik-title"><span class="kik-year">' + k.year + '</span>' + k.title + '</div>' +
-        '<div class="kik-meta">' + k.group + ' &middot; Ketua: ' + k.lead + '</div>' +
+        '<div class="kik-title"><span class="kik-year">' + k.year + '</span>' + esc(k.title) + '</div>' +
+        '<div class="kik-meta">' + esc(k.group) + ' &middot; Ketua: ' + esc(k.lead) + '</div>' +
         '</div>';
     }).join("");
   }
@@ -973,55 +1181,309 @@
       body.innerHTML = '<tr><td colspan="5" style="color:var(--ink-muted); padding:18px 10px;">Tiada rekod bagi tahun ini.</td></tr>';
       return;
     }
-    rows.sort(function (a, b) { return b.year - a.year; });
+    rows = rows.slice().sort(function (a, b) { return b.year - a.year; });
     rows.forEach(function (a) {
       var color = CAT_COLOR[a.cat] || "var(--brand)";
       var tr = document.createElement("tr");
       tr.innerHTML =
-        '<td><span class="cat-chip"><span class="dot" style="background:' + resolveColor(color) + '"></span>' + a.cat + '</span></td>' +
-        '<td>' + a.title + '<div class="people">' + a.people + '</div></td>' +
-        '<td>' + a.dept + '</td>' +
+        '<td><span class="cat-chip"><span class="dot" style="background:' + resolveColor(color) + '"></span>' + esc(a.cat) + '</span></td>' +
+        '<td>' + esc(a.title) + '<div class="people">' + esc(a.people) + '</div></td>' +
+        '<td>' + esc(a.dept) + '</td>' +
         '<td class="num-cell">' + a.year + '</td>' +
-        '<td class="note">' + a.note + '</td>';
+        '<td class="note">' + esc(a.note) + '</td>';
       body.appendChild(tr);
     });
   }
 
-  // ---------- Init ----------
-  function init() {
+  function allYears() {
+    var ys = DATA.trend.map(function (r) { return r.year; });
+    DATA.activities.forEach(function (a) { if (ys.indexOf(a.year) === -1) ys.push(a.year); });
+    DATA.kik.forEach(function (k) { if (ys.indexOf(k.year) === -1) ys.push(k.year); });
+    return ys.sort(function (a, b) { return a - b; });
+  }
+
+  function renderDisplay() {
     var select = document.getElementById("yearSelect");
+    var currentVal = select.value || "all";
+    select.innerHTML = "";
     var allOpt = document.createElement("option");
     allOpt.value = "all";
     allOpt.textContent = "Semua Tahun";
     select.appendChild(allOpt);
-    ALL_YEARS.forEach(function (yr) {
+    allYears().forEach(function (yr) {
       var opt = document.createElement("option");
       opt.value = String(yr);
       opt.textContent = yr;
       select.appendChild(opt);
     });
-    select.value = "all";
-
-    function render() {
-      var val = select.value;
-      renderTrendChart(val === "all" ? null : Number(val));
-      renderTable(val);
-    }
-
-    select.addEventListener("change", render);
+    select.value = allYears().indexOf(Number(currentVal)) !== -1 || currentVal === "all" ? currentVal : "all";
 
     renderKPIs();
     renderTrendLegend();
+    renderTrendChart(select.value === "all" ? null : Number(select.value));
     renderFunnel();
     renderMedalBars();
     renderDeptBars();
     renderLeaderboard();
     renderGrants();
     renderKIK();
-    render();
+    renderTable(select.value);
 
     document.getElementById("lastUpdated").textContent =
-      "Dikemas kini: " + new Date().toLocaleDateString("ms-MY", { year: "numeric", month: "long", day: "numeric" });
+      "Dikemas kini: " + new Date(DATA.meta.updatedAt).toLocaleDateString("ms-MY", { year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    document.getElementById("sourceLabel").textContent = "Sumber: " + DATA.meta.source;
+  }
+
+  // ================= EDIT PANEL =================
+
+  function fieldRow(cols) { return '<div class="field-row" style="grid-template-columns:' + cols + ';">'; }
+
+  function renderTrendEditRows() {
+    var el = document.getElementById("trendEditRows");
+    el.innerHTML = "";
+    draft.trend.slice().sort(function (a, b) { return a.year - b.year; }).forEach(function (row) {
+      var idx = draft.trend.indexOf(row);
+      var wrap = document.createElement("div");
+      wrap.innerHTML =
+        fieldRow("90px 1fr 1fr 1fr 40px") +
+        '<div class="field"><label>Tahun</label><input type="number" data-bind="trend.' + idx + '.year" value="' + row.year + '"></div>' +
+        '<div class="field"><label>Penerbitan</label><input type="number" min="0" data-bind="trend.' + idx + '.pub" value="' + (row.pub == null ? "" : row.pub) + '"></div>' +
+        '<div class="field"><label>Inovasi</label><input type="number" min="0" data-bind="trend.' + idx + '.inno" value="' + (row.inno == null ? "" : row.inno) + '"></div>' +
+        '<div class="field"><label>Harta Intelek</label><input type="number" min="0" data-bind="trend.' + idx + '.ip" value="' + (row.ip == null ? "" : row.ip) + '" placeholder="&mdash;"></div>' +
+        '<button type="button" class="row-remove" data-remove="trend.' + idx + '" title="Buang tahun ini">&times;</button>' +
+        '</div>';
+      el.appendChild(wrap);
+    });
+    bindInputs(el);
+    bindRemovers(el, function () { draft.trend.splice(arguments[0], 1); renderTrendEditRows(); });
+  }
+
+  function genericListEditor(containerId, arrKey, fieldsDef, colTemplate) {
+    var el = document.getElementById(containerId);
+    el.innerHTML = "";
+    draft[arrKey].forEach(function (item, idx) {
+      var wrap = document.createElement("div");
+      var inputs = fieldsDef.map(function (f) {
+        var val = item[f.key] == null ? "" : item[f.key];
+        return '<div class="field"><label>' + f.label + '</label><input type="' + (f.type || "text") + '" data-bind="' + arrKey + '.' + idx + '.' + f.key + '" value="' + esc(val) + '"' + (f.type === "number" ? ' min="0"' : '') + '></div>';
+      }).join("");
+      wrap.innerHTML = fieldRow(colTemplate) + inputs +
+        '<button type="button" class="row-remove" data-remove="' + arrKey + '.' + idx + '" title="Buang">&times;</button></div>';
+      el.appendChild(wrap);
+    });
+    bindInputs(el);
+    bindRemovers(el, function (i) { draft[arrKey].splice(i, 1); genericListEditor(containerId, arrKey, fieldsDef, colTemplate); });
+  }
+
+  function bindInputs(scopeEl) {
+    scopeEl.querySelectorAll("[data-bind]").forEach(function (input) {
+      input.addEventListener("change", function () {
+        setPath(draft, input.getAttribute("data-bind"), input.type === "number" ? (input.value === "" ? null : Number(input.value)) : input.value);
+        if (input.getAttribute("data-bind").indexOf("trend.") === 0) {
+          document.getElementById("autoIpBerdaftar").textContent = String(computeKPI(draft).ipBerdaftar);
+        }
+      });
+    });
+  }
+  function bindRemovers(scopeEl, cb) {
+    scopeEl.querySelectorAll("[data-remove]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var parts = btn.getAttribute("data-remove").split(".");
+        cb(Number(parts[1]));
+      });
+    });
+  }
+  function setPath(obj, path, value) {
+    var parts = path.split(".");
+    var cur = obj;
+    for (var i = 0; i < parts.length - 1; i++) cur = cur[isFinite(parts[i]) ? Number(parts[i]) : parts[i]];
+    cur[parts[parts.length - 1]] = value;
+  }
+
+  var ACTIVITY_FIELDS_HTML_CACHE = {};
+  function renderActivityEditRows() {
+    var el = document.getElementById("activityEditRows");
+    el.innerHTML = "";
+    draft.activities.forEach(function (a, idx) {
+      var wrap = document.createElement("div");
+      var catOptions = CATEGORIES.map(function (c) {
+        return '<option value="' + c + '"' + (a.cat === c ? " selected" : "") + '>' + c + '</option>';
+      }).join("");
+      wrap.innerHTML =
+        fieldRow("140px 1fr 1fr 90px 70px 1fr 40px") +
+        '<div class="field"><label>Kategori</label><select data-bind="activities.' + idx + '.cat">' + catOptions + '</select></div>' +
+        '<div class="field"><label>Tajuk</label><input type="text" data-bind="activities.' + idx + '.title" value="' + esc(a.title) + '"></div>' +
+        '<div class="field"><label>Nama/Kumpulan</label><input type="text" data-bind="activities.' + idx + '.people" value="' + esc(a.people) + '"></div>' +
+        '<div class="field"><label>Jabatan</label><input type="text" data-bind="activities.' + idx + '.dept" value="' + esc(a.dept) + '"></div>' +
+        '<div class="field"><label>Tahun</label><input type="number" data-bind="activities.' + idx + '.year" value="' + a.year + '"></div>' +
+        '<div class="field"><label>Catatan</label><input type="text" data-bind="activities.' + idx + '.note" value="' + esc(a.note) + '"></div>' +
+        '<button type="button" class="row-remove" data-remove="activities.' + idx + '" title="Buang">&times;</button>' +
+        '</div>';
+      el.appendChild(wrap);
+      wrap.querySelector('select[data-bind]').addEventListener("change", function (e) {
+        setPath(draft, e.target.getAttribute("data-bind"), e.target.value);
+      });
+    });
+    bindInputs(el);
+    bindRemovers(el, function (i) { draft.activities.splice(i, 1); renderActivityEditRows(); });
+  }
+
+  function fillStaticFields() {
+    document.getElementById("f-projekInovasi").value = draft.funnel.projekInovasi;
+    document.getElementById("f-dikomersialkan").value = draft.funnel.dikomersialkan;
+    document.getElementById("f-hasilKomersialRM").value = draft.hasilKomersialRM;
+    document.getElementById("f-platinum").value = draft.medals.platinum;
+    document.getElementById("f-emas").value = draft.medals.emas;
+    document.getElementById("f-perak").value = draft.medals.perak;
+    document.getElementById("f-gangsa").value = draft.medals.gangsa;
+    document.getElementById("autoIpBerdaftar").textContent = String(computeKPI(draft).ipBerdaftar);
+
+    ["f-projekInovasi", "f-dikomersialkan", "f-hasilKomersialRM"].forEach(function (id) {
+      document.getElementById(id).addEventListener("change", function (e) {
+        var v = e.target.value === "" ? 0 : Number(e.target.value);
+        if (id === "f-projekInovasi") draft.funnel.projekInovasi = v;
+        if (id === "f-dikomersialkan") draft.funnel.dikomersialkan = v;
+        if (id === "f-hasilKomersialRM") draft.hasilKomersialRM = v;
+      });
+    });
+    ["f-platinum", "f-emas", "f-perak", "f-gangsa"].forEach(function (id) {
+      var key = id.replace("f-", "");
+      document.getElementById(id).addEventListener("change", function (e) {
+        draft.medals[key] = e.target.value === "" ? 0 : Number(e.target.value);
+      });
+    });
+  }
+
+  function renderEditForm() {
+    renderTrendEditRows();
+    fillStaticFields();
+    genericListEditor("jabatanEditRows", "jabatan", [{ key: "code", label: "Kod Jabatan" }, { key: "count", label: "Bilangan", type: "number" }], "1fr 1fr 40px");
+    genericListEditor("individuEditRows", "topIndividu", [{ key: "name", label: "Nama" }, { key: "count", label: "Bilangan", type: "number" }], "2fr 1fr 40px");
+    genericListEditor("geranEditRows", "geran", [{ key: "name", label: "Nama Geran" }, { key: "value", label: "Nilai (RM)", type: "number" }], "2fr 1fr 40px");
+    genericListEditor("kikEditRows", "kik", [{ key: "year", label: "Tahun", type: "number" }, { key: "title", label: "Nama Projek" }, { key: "group", label: "Kumpulan" }, { key: "lead", label: "Ketua" }, { key: "dept", label: "Jabatan" }], "70px 1.5fr 1fr 1fr 1fr 40px");
+    renderActivityEditRows();
+  }
+
+  function openEditPanel() {
+    draft = JSON.parse(JSON.stringify(DATA));
+    renderEditForm();
+    document.getElementById("editPanel").classList.add("open");
+    document.getElementById("editToggleBtn").textContent = "Tutup Edit";
+  }
+  function closeEditPanel() {
+    draft = null;
+    document.getElementById("editPanel").classList.remove("open");
+    document.getElementById("editToggleBtn").textContent = "Edit Data";
+  }
+
+  // ---------- Toast ----------
+  var toastTimer = null;
+  function showToast(msg) {
+    var t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove("show"); }, 4000);
+  }
+
+  // ---------- Save & publish ----------
+  async function saveChanges() {
+    if (!draft) return;
+    var saveBtn = document.getElementById("saveEditBtn");
+    saveBtn.disabled = true;
+    saveBtn.textContent = "Menyimpan…";
+
+    draft.meta.updatedAt = new Date().toISOString();
+
+    if (!artifactCap) {
+      DATA = draft;
+      closeEditPanel();
+      renderDisplay();
+      showToast("Disimpan pada paparan ini sahaja — ciri terbitan langsung tidak tersedia.");
+      saveBtn.disabled = false;
+      saveBtn.textContent = "Simpan & Terbitkan";
+      return;
+    }
+
+    try {
+      var res = await fetch(window.location.href, { cache: "no-store" });
+      var text = await res.text();
+      var startMarker = '<script type="application/json" id="upikData">';
+      var startIdx = text.indexOf(startMarker);
+      if (startIdx === -1) throw new Error("marker_not_found");
+      startIdx += startMarker.length;
+      var endIdx = text.indexOf("</scr" + "ipt>", startIdx);
+      if (endIdx === -1) throw new Error("marker_not_found");
+      var newJson = JSON.stringify(draft, null, 2);
+      var newHtml = text.slice(0, startIdx) + "\n" + newJson + "\n" + text.slice(endIdx);
+
+      await artifactCap.publish(newHtml);
+      showToast("Diterbitkan. Memuat semula…");
+      // A successful publish reloads this view automatically.
+    } catch (err) {
+      var code = err && err.code;
+      if (code === "conflict") {
+        showToast("Data dikemas kini oleh orang lain — memuat semula.");
+      } else if (code === "not_writer" || code === "not_granted" || code === "consent_required") {
+        showToast("Anda tidak mempunyai kebenaran untuk menyimpan papan pemuka ini.");
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Simpan & Terbitkan";
+      } else {
+        showToast("Gagal menyimpan: " + (err && err.message ? err.message : "ralat tidak diketahui") + ". Perubahan belum diterbitkan.");
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Simpan & Terbitkan";
+      }
+    }
+  }
+
+  // ---------- Init ----------
+  async function init() {
+    renderDisplay();
+
+    document.getElementById("yearSelect").addEventListener("change", function () {
+      renderTrendChart(this.value === "all" ? null : Number(this.value));
+      renderTable(this.value);
+    });
+
+    document.getElementById("editToggleBtn").addEventListener("click", function () {
+      if (draft) closeEditPanel(); else openEditPanel();
+    });
+    document.getElementById("cancelEditBtn").addEventListener("click", closeEditPanel);
+    document.getElementById("saveEditBtn").addEventListener("click", saveChanges);
+
+    document.getElementById("addTrendYearBtn").addEventListener("click", function () {
+      var maxYear = draft.trend.reduce(function (m, r) { return Math.max(m, r.year); }, 2019);
+      draft.trend.push({ year: maxYear + 1, pub: 0, inno: 0, ip: null });
+      renderTrendEditRows();
+    });
+    document.getElementById("addJabatanBtn").addEventListener("click", function () {
+      draft.jabatan.push({ code: "", count: 0 });
+      genericListEditor("jabatanEditRows", "jabatan", [{ key: "code", label: "Kod Jabatan" }, { key: "count", label: "Bilangan", type: "number" }], "1fr 1fr 40px");
+    });
+    document.getElementById("addIndividuBtn").addEventListener("click", function () {
+      draft.topIndividu.push({ name: "", count: 0 });
+      genericListEditor("individuEditRows", "topIndividu", [{ key: "name", label: "Nama" }, { key: "count", label: "Bilangan", type: "number" }], "2fr 1fr 40px");
+    });
+    document.getElementById("addGeranBtn").addEventListener("click", function () {
+      draft.geran.push({ name: "", value: 0 });
+      genericListEditor("geranEditRows", "geran", [{ key: "name", label: "Nama Geran" }, { key: "value", label: "Nilai (RM)", type: "number" }], "2fr 1fr 40px");
+    });
+    document.getElementById("addKikBtn").addEventListener("click", function () {
+      draft.kik.push({ year: new Date().getFullYear(), title: "", group: "", lead: "", dept: "" });
+      genericListEditor("kikEditRows", "kik", [{ key: "year", label: "Tahun", type: "number" }, { key: "title", label: "Nama Projek" }, { key: "group", label: "Kumpulan" }, { key: "lead", label: "Ketua" }, { key: "dept", label: "Jabatan" }], "70px 1.5fr 1fr 1fr 1fr 40px");
+    });
+    document.getElementById("addActivityBtn").addEventListener("click", function () {
+      draft.activities.push({ cat: "Penyelidikan", title: "", people: "", dept: "", year: new Date().getFullYear(), note: "" });
+      renderActivityEditRows();
+    });
+
+    if (window.claude && typeof window.claude.use === "function") {
+      try {
+        artifactCap = await window.claude.use("artifact");
+      } catch (e) {
+        artifactCap = null;
+      }
+    }
   }
 
   init();
